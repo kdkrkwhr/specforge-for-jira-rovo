@@ -1,0 +1,36 @@
+{
+  "name": "specforge-for-jira-and-rovo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SpecForge for Jira & Rovo - verifies Jira requirements against their context, then writes the approved implementation spec back into Jira.",
+  "license": "MIT",
+  "scripts": {
+    "validate": "node tools/validate-manifest.mjs",
+    "typecheck": "tsc --noEmit",
+    "build:test": "rm -rf dist-test && tsc -p tsconfig.test.json",
+    "test": "npm run build:test && node --test dist-test/tests/*.test.js",
+    "check": "npm run validate && npm run typecheck && npm run test",
+    "clean": "rm -rf dist-test",
+    "lint:forge": "forge lint",
+    "deploy": "forge deploy",
+    "install:app": "forge install",
+    "sample": "npm run build:test && node tools/render-sample.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "js-yaml": "^4.3.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

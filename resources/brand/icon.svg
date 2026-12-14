@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SpecForge">
+  <defs>
+    <linearGradient id="forge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1B3A"/>
+      <stop offset="1" stop-color="#1B3A6B"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#36B37E"/>
+      <stop offset="1" stop-color="#79F2C0"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#forge)"/>
+  <!-- anvil body -->
+  <path d="M14 40h36c0 6-7 9-18 9s-18-3-18-9z" fill="#E9F2FF" opacity="0.92"/>
+  <path d="M12 34h40v6H12z" fill="#C1D8FF" opacity="0.85"/>
+  <path d="M24 46h16l-2 6H26z" fill="#E9F2FF" opacity="0.75"/>
+  <!-- hammer check -->
+  <path d="M22 14h14v6H22z" fill="url(#spark)"/>
+  <path d="M27 14h4v14h-4z" fill="url(#spark)"/>
+  <path d="M36 24l4 4 10-10-4-4-10 10z" fill="url(#spark)"/>
+</svg>
