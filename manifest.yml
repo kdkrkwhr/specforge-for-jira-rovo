@@ -145,3 +145,5 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
+    # Optional: only used to read a Confluence page linked from an issue.
+    - read:confluence-content.all
