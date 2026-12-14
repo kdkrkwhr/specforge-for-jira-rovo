@@ -102,8 +102,11 @@ Design decisions worth knowing:
 - **No LLM in the verification path.** Deterministic rules mean no data leaves Atlassian for
   the score, results are reproducible in review, and the app is eligible for the *Runs on
   Atlassian* model. The Rovo agent adds conversation, not judgement.
-- **The user's permissions, never the app's.** Every Jira call is `api.asUser()`; if the person
-  cannot edit the issue, SpecForge cannot either.
+- **The user's permissions, never the app's.** Every write is `api.asUser()`; if the person
+  cannot edit the issue, SpecForge cannot either. Reads are also `asUser()`, with one exception:
+  if Forge's per-user consent has not settled on the site (`NEEDS_AUTHENTICATION_ERR`), the read
+  is retried as the app so the panel still shows the analysis of an issue the user has open.
+  Writes are never retried that way.
 - **Writes are surgical.** The description is re-read immediately before writing, only the
   acceptance-criteria section is replaced, and a plain-text description is converted rather
   than dropped. Everything else is preserved node for node (see `tests/engine.adf.test.ts`).

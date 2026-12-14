@@ -1,9 +1,15 @@
 /**
  * Jira REST v3 through the Forge API bridge.
  *
- * Everything is requested as the user (`asUser`) on purpose: SpecForge must
- * never see or write an issue that the person using it could not open. Jira's
- * own permission model is the only authorisation check in the app.
+ * Reads and writes are requested as the user (`asUser`) on purpose: SpecForge
+ * must never write an issue that the person using it could not edit, so Jira's
+ * own permission model is the authorisation check for every write.
+ *
+ * One exception, for reads only: Forge asks each user to grant the app access
+ * the first time (NEEDS_AUTHENTICATION_ERR). If that has not happened yet — or
+ * does not settle on a site — a read is retried as the app so the panel can
+ * still show the analysis of an issue the person already has open. Writes are
+ * never retried that way.
  */
 
 import api, { route } from '@forge/api';
@@ -48,8 +54,24 @@ export class ForgeIssueGateway implements IssueGateway {
   private fields: { storyPointsFieldId: string | null; acceptanceFieldId: string | null } | null = null;
   private projectTypes: Map<string, IssueTypeInfo[]> = new Map();
 
+  /**
+   * Reads run as the user; if this user has not granted the app access yet, Forge
+   * throws NEEDS_AUTHENTICATION_ERR and the read is retried as the app so the panel
+   * still shows the analysis. Writes are never retried that way: a write has to be
+   * authorised by the person who pressed the button.
+   */
+  private async send(path: RouteRef, init?: JiraRequestInit) {
+    try {
+      return await api.asUser().requestJira(path, init);
+    } catch (error) {
+      const isRead = !init?.method || init.method === 'GET';
+      if (isRead && isConsentError(error)) return api.asApp().requestJira(path, init);
+      throw error;
+    }
+  }
+
   private async request<T>(path: RouteRef, init?: JiraRequestInit): Promise<T> {
-    const response = await api.asApp().requestJira(path, init);
+    const response = await this.send(path, init);
     if (!response.ok) {
       const body = await response.text();
       throw new JiraApiError(response.status, summariseError(body));
@@ -60,7 +82,13 @@ export class ForgeIssueGateway implements IssueGateway {
   }
 
   private async requestConfluence<T>(path: RouteRef): Promise<T> {
-    const response = await api.asApp().requestConfluence(path);
+    let response;
+    try {
+      response = await api.asUser().requestConfluence(path);
+    } catch (error) {
+      if (!isConsentError(error)) throw error;
+      response = await api.asApp().requestConfluence(path);
+    }
     if (!response.ok) {
       const body = await response.text();
       throw new JiraApiError(response.status, summariseError(body));
@@ -230,6 +258,15 @@ export class ForgeIssueGateway implements IssueGateway {
 }
 
 export const FIELD_CACHE_NAME = FIELD_CACHE_KEY;
+
+function isConsentError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const candidate = error as { name?: unknown; status?: unknown; serviceKey?: unknown };
+  return (
+    candidate.name === 'NEEDS_AUTHENTICATION_ERR' ||
+    (candidate.status === 401 && candidate.serviceKey === 'atlassian-token-service-key')
+  );
+}
 
 function summariseError(body: string): string {
   if (!body) return 'No response body.';
