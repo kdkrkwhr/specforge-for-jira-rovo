@@ -145,4 +145,3 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
-    - read:confluence-content.all

@@ -23,6 +23,7 @@ export interface FakeGatewayOptions {
   storyPointsFieldId?: string | null;
   acceptanceFieldId?: string | null;
   previous?: Record<string, unknown>;
+  authRequired?: Error;
   fail?: {
     updateDescription?: JiraApiError;
     addComment?: JiraApiError;
@@ -52,6 +53,7 @@ export class FakeGateway implements IssueGateway {
   }
 
   async getIssue(key: string): Promise<RawIssue> {
+    if (this.options.authRequired) throw this.options.authRequired;
     if (this.options.fail?.permission) throw this.options.fail.permission;
     const issue = this.options.issues?.[key];
     if (!issue) throw new JiraApiError(404, `Issue does not exist or you do not have permission to see it: ${key}`);

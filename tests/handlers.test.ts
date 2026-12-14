@@ -80,6 +80,23 @@ describe('panel resolver', () => {
     assert.ok(response.data.panel.report.generatedAt);
   });
 
+  it('re-throws the Forge consent error so the user is asked to allow access', async () => {
+    const consentError = Object.assign(new Error('Authentication required'), {
+      name: 'NEEDS_AUTHENTICATION_ERR',
+      status: 401,
+      serviceKey: 'atlassian-token-service-key',
+    });
+    const defs = createPanelResolver(makeGateway({ authRequired: consentError })) as unknown as ResolverDefinitions;
+    await assert.rejects(
+      () =>
+        defs(
+          { call: { functionKey: 'analyze' }, context: { extension: { issue: { key: 'DEMO-101' } } } },
+          { principal: { accountId: 'user-1' } },
+        ),
+      (error: { name?: string }) => error.name === 'NEEDS_AUTHENTICATION_ERR',
+    );
+  });
+
   it('reports a permission failure as a readable message', async () => {
     const gateway = makeGateway({ fail: { permission: new JiraApiError(403, 'You do not have permission to see this issue.') } });
     const defs = createPanelResolver(gateway) as unknown as ResolverDefinitions;

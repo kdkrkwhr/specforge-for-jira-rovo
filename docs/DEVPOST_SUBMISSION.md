@@ -1,7 +1,7 @@
 # Devpost submission — SpecForge for Jira & Rovo
 
-**Submission status:** project complete, not yet submitted.
-Replace the two placeholders (`INSTALL LINK`, `VIDEO LINK`) after deploying and recording.
+**Submission status:** deployed to production, installed on a demo site, install link issued.
+Public demo video: https://youtu.be/m2Kp2cr0Sus (2:57).
 
 | Field | Value |
 | --- | --- |
@@ -9,9 +9,9 @@ Replace the two placeholders (`INSTALL LINK`, `VIDEO LINK`) after deploying and 
 | Elevator pitch | Verifies a Jira issue against its linked context, shows what would stall the person building it, then writes the approved spec back into the issue. |
 | Category | **Apps for Software Teams** |
 | Bonus prizes | **Best Agents — Rovo/Assignable agents** (`rovo:agent` + `rovo:skill` + 3 `rovo:action` modules) |
-| Install link (judges) | `INSTALL LINK` ← from Developer Console → Distribution → Start sharing |
-| Video | `VIDEO LINK` ← public YouTube, under 5 minutes |
-| Repository | this repository (MIT) |
+| Install link (judges) | https://developer.atlassian.com/console/install/2133fb8e-5a83-42ed-85a0-85d4a6f1e9c1?signature=AYABeHnibFsALcIdFJlBSeq363IAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBClMAmkR2XTTixmaDNOhQgwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDKWp1L1pwUmNJWXE1wIBEIA7deh6jmwG1Bpnw%2FW0FoqN335yhaeojh74uyUfAEw%2BnhBx9oMAW66f7CUVNDNuy0Ojcy%2FQ2Rkqf%2FNEGj4AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEOs%2FYNpIBoiH%2BWaOMnUn%2FpAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMXK4%2BN2I%2BybPba10fAgEQgDufvjbo0ooAvm0ubfLEAQ2gV%2FtWjqhfXyTk5T7idDcc555ab0K0fIs777jeEJgQRmRamu6LL0yhJTxewQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAcFzClltWnoX5ZsaYb%2FPiAMAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxtU3lnYDqd%2F0y8X94CARCAO7Df5DeZajecrPIhoaI3wETedIy6HX%2FTgdQZsYivLTvI7D6TWhTtUqprzPZP7Bq4%2Fn1GfQi0kuhLSYXRAgAAAAAMAAAQAAAAAAAAAAAAAAAAAAXH3klhk44VuAkF%2BYp5kof%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJW57SKBUDyFUuqwLQfI7SLz8mHz9x8f4ukpVhseZVII%2FDf2b6%2BuyYsewJnyHvCa%2F%2BzkIvbj7BdIhONffEIS3ECoCM%3D&product=jira |
+| Video | https://youtu.be/m2Kp2cr0Sus (public, 2:57) |
+| Repository | https://github.com/kdkrkwhr/specforge-for-jira-rovo (MIT) |
 
 ---
 
@@ -75,7 +75,7 @@ One button, one confirmation modal that lists exactly what will change. On confi
 - the issue property `specforge-verification` stores the audit record the panel reads next time.
 
 **4. Rovo agent — the same verification in conversation.**
-Ask *"Is DEMO-142 ready to build?"* and the agent calls `specforge-analyze-issue` and answers with
+Ask *"Is <KEY> ready to build?"* and the agent calls `specforge-analyze-issue` and answers with
 the same numbers, quoting evidence. Ask it to apply the spec and it must show the changes and get
 an explicit yes; the action itself refuses to write without `confirm: true`. A third action,
 `specforge-scan-project`, scores the open issues of a project (read-only, capped at 25) so a lead
@@ -107,7 +107,7 @@ twice produces the same document; a plain-text description is converted rather t
 
 **Verification without a deploy.** `forge lint` needs a login, so we wrote an offline manifest
 validator (`tools/manifest-validator.mjs`) that checks what Forge checks at deploy time: module
-key uniqueness, that every `handler: src/index.x` really exports `x`, that every resource path
+key uniqueness, that every `handler: index.x` (relative to `src/`) really exports `x`, that every resource path
 exists, that a UI Kit resource calls `ForgeReconciler.render`, that action inputs are typed, that
 `rovo:agent` references declared actions and skills, that `app.rovo` obeys the length limits, and
 that each `SKILL.md` frontmatter name matches its directory and its `allowed-tools` cover its
@@ -179,7 +179,7 @@ dependencies. It also runs negative tests against deliberately broken manifests.
 
 No CLI needed — the install link handles everything.
 
-1. Open the **INSTALL LINK** above and choose a Jira Cloud site where you are an admin. Approve
+1. Open the **install link** above and choose a Jira Cloud site where you are an admin. Approve
    the three scopes (`read:jira-work`, `write:jira-work`, `read:confluence-content.all`).
 2. In a Jira project, create a Story titled **`Checkout fails for archived products`**.
 3. Paste the description from `examples/demo-issue.md` (the section under "Description").

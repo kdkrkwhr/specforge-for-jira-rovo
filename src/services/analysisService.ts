@@ -60,6 +60,23 @@ export async function applyApprovedSpec(
 }
 
 /** Turns gateway errors into something a person can act on. */
+/**
+ * Forge asks the user for consent by catching this error itself: when a UI Kit
+ * app calls `api.asUser()` before the user has granted access, the bridge throws
+ * `NEEDS_AUTHENTICATION_ERR`. A resolver that turns it into a friendly message
+ * swallows the consent prompt, so the panel has to re-throw it.
+ */
+export function isNeedsAuthentication(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const candidate = error as { name?: unknown; status?: unknown; serviceKey?: unknown; message?: unknown };
+  if (candidate.name === 'NEEDS_AUTHENTICATION_ERR') return true;
+  return (
+    candidate.status === 401 &&
+    candidate.serviceKey === 'atlassian-token-service-key' &&
+    typeof candidate.message === 'string'
+  );
+}
+
 export function describeError(error: unknown): string {
   if (error instanceof JiraApiError) {
     if (error.isPermissionError) {

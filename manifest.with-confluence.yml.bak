@@ -1,0 +1,158 @@
+# SpecForge for Jira & Rovo - Forge app manifest.
+#
+# `app.id` is written by `forge register` (or `forge create`). The placeholder below
+# only keeps the manifest valid in source control; replace it before the first
+# `forge deploy` (see docs/FORGE_SETUP.md).
+modules:
+  jira:issuePanel:
+    - key: specforge-issue-panel
+      resource: panel
+      render: native
+      resolver:
+        function: panel-resolver
+      title: SpecForge
+      icon: resource:brand;icon.svg
+
+  function:
+    - key: panel-resolver
+      handler: index.panelResolver
+    - key: analyze-issue
+      handler: index.analyzeIssueAction
+    - key: apply-spec
+      handler: index.applySpecAction
+    - key: scan-project
+      handler: index.scanProjectAction
+
+  action:
+    - key: specforge-analyze-issue
+      name: Analyze issue spec readiness
+      function: analyze-issue
+      actionVerb: GET
+      description: Score a Jira issue's readiness to build from its context - missing or untestable acceptance criteria, vague wording, missing edge cases and blocked dependencies - with a 0-100 score.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Key of the Jira issue to verify, for example PROJ-123.
+
+    - key: specforge-apply-spec
+      name: Apply verified spec to a Jira issue
+      function: apply-spec
+      actionVerb: UPDATE
+      description: |
+        Write the approved spec back into Jira. Rewrites only the Acceptance
+        Criteria section of the issue description, adds a spec comment, creates
+        implementation sub-tasks and labels the issue. Requires explicit
+        confirmation in the same request.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Key of the Jira issue to update, for example PROJ-123.
+        confirm:
+          title: Confirm writing to Jira
+          type: boolean
+          required: true
+          description: Must be true. The user has to see the proposed changes before this
+            is set.
+        updateAcceptanceCriteria:
+          title: Rewrite acceptance criteria
+          type: boolean
+          required: false
+          description: Replace the Acceptance Criteria section of the description with the
+            verified list.
+        createSubtasks:
+          title: Create implementation sub-tasks
+          type: boolean
+          required: false
+          description: Create one sub-task per implementation step of the spec.
+
+    - key: specforge-scan-project
+      name: Scan a project for spec readiness
+      function: scan-project
+      actionVerb: GET
+      description: |
+        Score the open issues of a Jira project so the team can see which
+        requirements are ready to build and which would stall an autonomous
+        agent or a new teammate.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Key of the Jira project to scan, for example PROJ.
+        limit:
+          title: Maximum issues to scan
+          type: integer
+          required: false
+          description: How many open issues to score, between 1 and 25. Defaults to 10.
+
+  rovo:skill:
+    - key: specforge-verification
+      source:
+        dir: skills/specforge-verification
+      dependencies:
+        tools:
+          - specforge-analyze-issue
+          - specforge-apply-spec
+          - specforge-scan-project
+
+  rovo:agent:
+    - key: specforge-agent
+      name: SpecForge
+      description: Verifies Jira requirements against their context and turns them
+        into implementation-ready specs.
+      icon: resource:brand;icon.svg
+      prompt: resource:agent;prompt.md
+      conversationStarters:
+        - Is PROJ-123 ready to build?
+        - What is missing from the acceptance criteria of my current issue?
+        - Which issues in PROJ are too vague for an autonomous agent?
+        - Write the implementation spec for PROJ-123
+      actions:
+        - specforge-analyze-issue
+        - specforge-apply-spec
+        - specforge-scan-project
+      skills:
+        - specforge-verification
+      followUpPrompt: |
+        Offer the next concrete step: apply the verified spec, split the issue,
+        or scan the rest of the project for unready requirements.
+
+resources:
+  - key: panel
+    path: src/ui/index.tsx
+  - key: brand
+    path: resources/brand
+  - key: agent
+    path: resources/agent
+
+app:
+  id: ari:cloud:ecosystem::app/2133fb8e-5a83-42ed-85a0-85d4a6f1e9c1
+  runtime:
+    name: nodejs22.x
+  # Jira is the product the app is installed in; the Confluence scope that lets
+  # the app read a linked design page is optional. Declaring the split keeps one
+  # installation and one consent for both products: without it, a site where
+  # Confluence is not enabled loops on the consent prompt (Forge multi-product
+  # scope bug, ECO-2005).
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: spec4j
+    description: Verifies Jira requirements and writes implementation-ready specs.
+    keywords:
+      - spec-verification
+      - acceptance-criteria
+      - jira
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.all

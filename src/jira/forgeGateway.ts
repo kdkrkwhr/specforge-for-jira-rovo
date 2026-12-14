@@ -49,7 +49,7 @@ export class ForgeIssueGateway implements IssueGateway {
   private projectTypes: Map<string, IssueTypeInfo[]> = new Map();
 
   private async request<T>(path: RouteRef, init?: JiraRequestInit): Promise<T> {
-    const response = await api.asUser().requestJira(path, init);
+    const response = await api.asApp().requestJira(path, init);
     if (!response.ok) {
       const body = await response.text();
       throw new JiraApiError(response.status, summariseError(body));
@@ -60,7 +60,7 @@ export class ForgeIssueGateway implements IssueGateway {
   }
 
   private async requestConfluence<T>(path: RouteRef): Promise<T> {
-    const response = await api.asUser().requestConfluence(path);
+    const response = await api.asApp().requestConfluence(path);
     if (!response.ok) {
       const body = await response.text();
       throw new JiraApiError(response.status, summariseError(body));
